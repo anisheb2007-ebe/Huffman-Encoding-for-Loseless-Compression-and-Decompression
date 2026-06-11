@@ -1,61 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Huffman Lossless Compression</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <title>Huffman Engine — Lossless Compression</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Huffman Engine: Lossless file compression and decompression at the bit level.">
+
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Huffman Engine</h1>
-            <p>Lossless compression at the bit level</p>
-        </header>
 
-        <main>
-            <div class="toggle-wrapper">
-                <span class="label" id="label-compress">Compress</span>
-                <label class="switch">
-                    <input type="checkbox" id="mode-toggle">
-                    <span class="slider round"></span>
-                </label>
-                <span class="label" id="label-decompress">Decompress</span>
-            </div>
+<!-- ═══════════════════════════════════════════
+     FULL-SCREEN HERO
+═══════════════════════════════════════════ -->
+<div class="bgimg" id="hero">
 
-            <div class="upload-area" id="upload-area">
-                <input type="file" id="file-input" hidden>
-                <button id="upload-btn" class="btn">Select File</button>
-                <p id="file-name" class="file-name">No file selected</p>
-            </div>
+  <!-- Mouse-tracking spotlight -->
+  <div class="spotlight" id="spotlight"></div>
 
-            <button id="process-btn" class="btn primary" disabled>Process File</button>
-            <div class="loader" id="loader"></div>
-            
-            <div class="results" id="results" hidden>
-                <h3>Processing Complete</h3>
-                <div class="stats">
-                    <div class="stat-box">
-                        <span class="stat-title">Original Size</span>
-                        <span class="stat-value" id="stat-orig">0 B</span>
-                    </div>
-                    <div class="stat-box">
-                        <span class="stat-title">Processed Size</span>
-                        <span class="stat-value" id="stat-proc">0 B</span>
-                    </div>
-                    <div class="stat-box">
-                        <span class="stat-title" id="ratio-title">Compression Ratio</span>
-                        <span class="stat-value" id="stat-ratio">0%</span>
-                    </div>
-                </div>
-                <a id="download-link" class="btn success" href="#" style="display:inline-block; text-decoration:none; text-align:center;">Download Output</a>
-            </div>
-            
-            <div class="error-msg" id="error-msg" hidden></div>
-        </main>
+  <!-- Centered content (flex-centered via CSS, not w3-display-middle) -->
+  <div class="hero-center">
+    <h1 class="logo-text">HUFFMAN</h1>
+    <p class="subtitle">Lossless Compression &amp; Decompression</p>
+    <p class="subtitle-small">Bit-level file processing · Huffman Encoding</p>
+
+    <div class="btn-row">
+      <button
+        onclick="document.getElementById('compress-modal').style.display='block'"
+        class="hero-btn" id="open-compress-btn">
+        Compress
+      </button>
+      <button
+        onclick="document.getElementById('decompress-modal').style.display='block'"
+        class="hero-btn" id="open-decompress-btn">
+        Decompress
+      </button>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════════════════════════
+     COMPRESS MODAL
+═══════════════════════════════ -->
+<div id="compress-modal" class="w3-modal">
+  <div class="w3-modal-content w3-animate-zoom modal-card">
+
+    <div class="w3-container w3-display-container modal-head">
+      <span
+        onclick="document.getElementById('compress-modal').style.display='none'"
+        class="w3-button w3-display-topright close-x">&times;</span>
+      <h1>Compress</h1>
+      <p>Select a file to compress using Huffman encoding</p>
     </div>
 
-    <script src="app.js"></script>
+    <div class="w3-container modal-body">
+      <div class="upload-area" id="compress-upload-area">
+        <input type="file" id="compress-file-input" hidden>
+        <div class="upload-icon">↑</div>
+        <p class="upload-hint">Drag &amp; drop a file, or</p>
+        <button id="compress-upload-btn" class="pick-btn">Select File</button>
+        <p id="compress-file-name" class="file-label">No file selected</p>
+      </div>
+
+      <button id="compress-process-btn" class="proc-btn" disabled>Compress File</button>
+      <div class="loader" id="compress-loader"></div>
+
+      <div id="compress-results" class="results-section" hidden>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-title">Original</span>
+            <span class="stat-value" id="compress-stat-orig">0 B</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-title">Compressed</span>
+            <span class="stat-value" id="compress-stat-proc">0 B</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-title" id="compress-ratio-title">Ratio</span>
+            <span class="stat-value" id="compress-stat-ratio">0%</span>
+          </div>
+        </div>
+        <a id="compress-download-link" class="dl-btn" href="#">↓ Download Compressed File</a>
+      </div>
+
+      <div id="compress-error-msg" class="error-banner" hidden></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════
+     DECOMPRESS MODAL
+═══════════════════════════════ -->
+<div id="decompress-modal" class="w3-modal">
+  <div class="w3-modal-content w3-animate-zoom modal-card">
+
+    <div class="w3-container w3-display-container modal-head">
+      <span
+        onclick="document.getElementById('decompress-modal').style.display='none'"
+        class="w3-button w3-display-topright close-x">&times;</span>
+      <h1>Decompress</h1>
+      <p>Select a <code>.huf</code> file to decompress</p>
+    </div>
+
+    <div class="w3-container modal-body">
+      <div class="upload-area" id="decompress-upload-area">
+        <input type="file" id="decompress-file-input" hidden>
+        <div class="upload-icon">↑</div>
+        <p class="upload-hint">Drag &amp; drop your <code>.huf</code> file, or</p>
+        <button id="decompress-upload-btn" class="pick-btn">Select File</button>
+        <p id="decompress-file-name" class="file-label">No file selected</p>
+      </div>
+
+      <button id="decompress-process-btn" class="proc-btn" disabled>Decompress File</button>
+      <div class="loader" id="decompress-loader"></div>
+
+      <div id="decompress-results" class="results-section" hidden>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-title">Compressed</span>
+            <span class="stat-value" id="decompress-stat-orig">0 B</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-title">Restored</span>
+            <span class="stat-value" id="decompress-stat-proc">0 B</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-title" id="decompress-ratio-title">Space Saved</span>
+            <span class="stat-value" id="decompress-stat-ratio">0%</span>
+          </div>
+        </div>
+        <a id="decompress-download-link" class="dl-btn" href="#">↓ Download Decompressed File</a>
+      </div>
+
+      <div id="decompress-error-msg" class="error-banner" hidden></div>
+    </div>
+  </div>
+</div>
+
+
+<script src="app.js"></script>
 </body>
 </html>
