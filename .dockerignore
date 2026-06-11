@@ -1,0 +1,6 @@
+node_modules
+uploads
+*.exe
+*.o
+.huf
+.out

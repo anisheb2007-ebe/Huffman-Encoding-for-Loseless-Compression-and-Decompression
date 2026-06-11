@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huffman Lossless Compression</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Huffman Engine</h1>
+            <p>Lossless compression at the bit level</p>
+        </header>
+
+        <main>
+            <div class="toggle-wrapper">
+                <span class="label" id="label-compress">Compress</span>
+                <label class="switch">
+                    <input type="checkbox" id="mode-toggle">
+                    <span class="slider round"></span>
+                </label>
+                <span class="label" id="label-decompress">Decompress</span>
+            </div>
+
+            <div class="upload-area" id="upload-area">
+                <input type="file" id="file-input" hidden>
+                <button id="upload-btn" class="btn">Select File</button>
+                <p id="file-name" class="file-name">No file selected</p>
+            </div>
+
+            <button id="process-btn" class="btn primary" disabled>Process File</button>
+            <div class="loader" id="loader"></div>
+            
+            <div class="results" id="results" hidden>
+                <h3>Processing Complete</h3>
+                <div class="stats">
+                    <div class="stat-box">
+                        <span class="stat-title">Original Size</span>
+                        <span class="stat-value" id="stat-orig">0 B</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-title">Processed Size</span>
+                        <span class="stat-value" id="stat-proc">0 B</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-title" id="ratio-title">Compression Ratio</span>
+                        <span class="stat-value" id="stat-ratio">0%</span>
+                    </div>
+                </div>
+                <a id="download-link" class="btn success" href="#" style="display:inline-block; text-decoration:none; text-align:center;">Download Output</a>
+            </div>
+            
+            <div class="error-msg" id="error-msg" hidden></div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
