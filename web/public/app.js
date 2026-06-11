@@ -58,11 +58,15 @@ function setupMode(mode) {
     if (e.target.files.length > 0) {
       selectedFile = e.target.files[0];
       fileNameDisp.textContent = selectedFile.name;
-      fileNameDisp.style.color = '#999';
+      // Re-trigger animation by removing then re-adding class
+      fileNameDisp.classList.remove('file-selected');
+      void fileNameDisp.offsetWidth; // force reflow
+      fileNameDisp.classList.add('file-selected');
       processBtn.disabled = false;
     } else {
       selectedFile = null;
       fileNameDisp.textContent = 'No file selected';
+      fileNameDisp.classList.remove('file-selected');
       processBtn.disabled = true;
     }
     resultsDiv.hidden = true;
@@ -84,7 +88,9 @@ function setupMode(mode) {
       fileInput.files = e.dataTransfer.files;
       selectedFile = e.dataTransfer.files[0];
       fileNameDisp.textContent = selectedFile.name;
-      fileNameDisp.style.color = '#999';
+      fileNameDisp.classList.remove('file-selected');
+      void fileNameDisp.offsetWidth;
+      fileNameDisp.classList.add('file-selected');
       processBtn.disabled = false;
       resultsDiv.hidden = true;
       errorMsg.hidden = true;
@@ -94,6 +100,13 @@ function setupMode(mode) {
   // Process
   processBtn.addEventListener('click', async () => {
     if (!selectedFile) return;
+
+    // Client-side validation for Decompress mode
+    if (mode === 'decompress' && !selectedFile.name.toLowerCase().endsWith('.huf')) {
+      errorMsg.innerHTML = '<strong>ERROR:</strong> Incompatible file format. You might have selected a standard file for decompression. Please ensure you select a compressed file with a <code>.huf</code> extension.';
+      errorMsg.hidden = false;
+      return;
+    }
 
     const formData = new FormData();
     formData.append('file', selectedFile);
@@ -113,7 +126,7 @@ function setupMode(mode) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Server error occurred');
+        throw new Error(data.error || 'An unexpected server error occurred');
       }
 
       statOrig.textContent  = formatBytes(data.originalSize);
@@ -124,7 +137,7 @@ function setupMode(mode) {
       resultsDiv.hidden = false;
 
     } catch (err) {
-      errorMsg.textContent = err.message;
+      errorMsg.innerHTML = `<strong>ERROR:</strong> ${err.message}. Please verify the file is not corrupted and try again.`;
       errorMsg.hidden = false;
     } finally {
       processBtn.disabled = false;
